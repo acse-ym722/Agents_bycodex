@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Scientist Console</title>
+    <link rel="stylesheet" href="/static/app.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">AS</div>
+          <div>
+            <p class="kicker">AI Scientist</p>
+            <h1>Operator Console</h1>
+          </div>
+        </div>
+
+        <section class="sidebar-card">
+          <div class="card-head">
+            <div>
+              <p class="kicker">Session</p>
+              <h2>User Memory</h2>
+            </div>
+          </div>
+          <label>
+            User ID
+            <input id="userIdInput" type="text" value="default-user" />
+          </label>
+          <label>
+            Session ID
+            <input id="sessionIdInput" type="text" />
+          </label>
+          <div class="row">
+            <button id="refreshProfileButton" class="ghost-button" type="button">Refresh</button>
+            <button id="newSessionButton" class="ghost-button" type="button">New Session</button>
+          </div>
+          <div class="status-line">
+            <span id="healthBadge" class="pill pill-warn">Checking</span>
+            <span id="healthText">Loading runtime status</span>
+          </div>
+          <div class="meta-grid">
+            <div>
+              <span class="meta-label">LLM</span>
+              <strong id="defaultLlm">-</strong>
+            </div>
+            <div>
+              <span class="meta-label">Embedding</span>
+              <strong id="defaultEmbedding">-</strong>
+            </div>
+            <div>
+              <span class="meta-label">Providers</span>
+              <strong id="providerCount">0</strong>
+            </div>
+            <div>
+              <span class="meta-label">Agents</span>
+              <strong id="agentCount">0</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="sidebar-card">
+          <div class="card-head">
+            <div>
+              <p class="kicker">Profile Graph</p>
+              <h2>Persona KG</h2>
+            </div>
+          </div>
+          <div id="profileSummary" class="summary-box">No user profile loaded.</div>
+          <div id="profileGraph" class="profile-graph"></div>
+        </section>
+
+        <section class="sidebar-card">
+          <div class="card-head">
+            <div>
+              <p class="kicker">History</p>
+              <h2>Conversation Trace</h2>
+            </div>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </section>
+
+        <section class="sidebar-card">
+          <div class="card-head">
+            <div>
+              <p class="kicker">Event Log</p>
+              <h2>Runtime Feed</h2>
+            </div>
+            <button id="clearLogButton" class="text-button" type="button">Clear</button>
+          </div>
+          <div id="eventLog" class="event-log"></div>
+        </section>
+      </aside>
+
+      <main class="main">
+        <section class="hero">
+          <div>
+            <p class="hero-kicker">LLM + RAG + KG + Agents</p>
+            <h2>给模型一个前台，也给用户一张长期记忆图谱</h2>
+            <p class="hero-copy">
+              主聊天支持流式输出、会话历史和参数控制。每次交互都会沉淀到用户画像知识图谱，后续回答会结合这些偏好和上下文。
+            </p>
+          </div>
+          <div class="hero-actions">
+            <button id="refreshRuntimeButton" class="ghost-button" type="button">Refresh Runtime</button>
+            <a class="primary-link" href="/docs" target="_blank" rel="noreferrer">Open API Docs</a>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="kicker-dark">LLM Console</p>
+              <h3>主聊天界面</h3>
+            </div>
+          </div>
+
+          <div class="chat-layout">
+            <div class="chat-column">
+              <div id="chatTranscript" class="chat-transcript"></div>
+              <label>
+                System Prompt
+                <textarea id="chatSystemPrompt" rows="3">You are an AI scientist assistant. Use the user profile when it helps, but stay grounded and practical.</textarea>
+              </label>
+              <label>
+                User Prompt
+                <textarea id="chatUserPrompt" rows="5" placeholder="例如：根据我的使用习惯，帮我规划这个 AI Scientist 项目的下一步。"></textarea>
+              </label>
+              <div class="row">
+                <button id="chatSendButton" class="primary-button" type="button">Stream Reply</button>
+                <button id="chatReloadButton" class="ghost-button" type="button">Reload History</button>
+              </div>
+            </div>
+
+            <div class="param-column">
+              <div class="param-card">
+                <p class="kicker-dark">Parameters</p>
+                <label>
+                  Provider
+                  <select id="chatProvider"></select>
+                </label>
+                <label>
+                  Temperature
+                  <input id="chatTemperature" type="number" min="0" max="2" step="0.1" value="0.2" />
+                </label>
+                <label>
+                  Max Tokens
+                  <input id="chatMaxTokens" type="number" min="1" value="256" />
+                </label>
+                <label class="checkbox-row">
+                  <input id="chatIncludeProfile" type="checkbox" checked />
+                  <span>Inject user profile context</span>
+                </label>
+              </div>
+
+              <div class="param-card">
+                <p class="kicker-dark">Session Controls</p>
+                <div class="quick-grid">
+                  <button class="quick-button" data-prompt="请根据我的用户画像，总结我现在最适合优先做的功能。">Use Profile</button>
+                  <button class="quick-button" data-prompt="请给我一个技术负责人视角的审查意见。">Critic Prompt</button>
+                  <button class="quick-button" data-prompt="请把当前任务拆成今天就能执行的步骤。">Plan Prompt</button>
+                  <button class="quick-button" data-prompt="结合我的历史偏好，给出更个性化的建议。">Personalize</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="kicker-dark">Multi-Agent Workflow</p>
+              <h3>Planner / Researcher / Critic / Executor</h3>
+            </div>
+          </div>
+
+          <div class="workflow-controls">
+            <label>
+              Task
+              <textarea id="workflowTask" rows="4" placeholder="例如：为 AI Scientist 设计一个可扩展的实验平台和用户研究机制。"></textarea>
+            </label>
+            <div class="workflow-side">
+              <div class="summary-box">
+                Workflow 默认建议使用 `poe_small`。如果切到 `local_qwen`，再叠加 RAG 和用户画像时会明显变慢。
+              </div>
+              <label>
+                Provider
+                <select id="workflowProvider"></select>
+              </label>
+              <label>
+                Embedding
+                <select id="workflowEmbeddingProvider"></select>
+              </label>
+              <label>
+                Entity
+                <input id="workflowEntity" type="text" value="AI Scientist" />
+              </label>
+              <label>
+                Temperature
+                <input id="workflowTemperature" type="number" min="0" max="2" step="0.1" value="0.2" />
+              </label>
+              <label>
+                Max Tokens Per Step
+                <input id="workflowMaxTokens" type="number" min="64" step="64" value="768" />
+              </label>
+              <label class="checkbox-row">
+                <input id="workflowUseRag" type="checkbox" checked />
+                <span>Use RAG context</span>
+              </label>
+              <label class="checkbox-row">
+                <input id="workflowIncludeProfile" type="checkbox" checked />
+                <span>Use profile context</span>
+              </label>
+              <button id="workflowRunButton" class="primary-button" type="button">Run Workflow</button>
+            </div>
+          </div>
+
+          <div id="workflowBoard" class="workflow-board">
+            <article class="workflow-node">
+              <span class="node-tag">Planner</span>
+              <div id="workflowPlanner" class="node-body">Awaiting run.</div>
+            </article>
+            <article class="workflow-node">
+              <span class="node-tag">Researcher</span>
+              <div id="workflowResearcher" class="node-body">Awaiting run.</div>
+            </article>
+            <article class="workflow-node">
+              <span class="node-tag">Critic</span>
+              <div id="workflowCritic" class="node-body">Awaiting run.</div>
+            </article>
+            <article class="workflow-node">
+              <span class="node-tag">Executor</span>
+              <div id="workflowExecutor" class="node-body">Awaiting run.</div>
+            </article>
+          </div>
+          <div>
+            <p class="kicker-dark">Final Answer</p>
+            <pre id="workflowFinal" class="output-box"></pre>
+          </div>
+        </section>
+
+        <div class="dual-grid">
+          <section class="panel">
+            <div class="panel-head compact">
+              <div>
+                <p class="kicker-dark">RAG Workbench</p>
+                <h3>检索增强问答</h3>
+              </div>
+            </div>
+            <label>
+              Knowledge Directory
+              <input id="ragDirectory" type="text" value="data/knowledge" />
+            </label>
+            <div class="row responsive-row">
+              <label>
+                LLM Provider
+                <select id="ragProvider"></select>
+              </label>
+              <label>
+                Embedding Provider
+                <select id="embeddingProvider"></select>
+              </label>
+            </div>
+            <label>
+              Question
+              <textarea id="ragQuestion" rows="4" placeholder="例如：考虑我的画像，这个系统最适合怎么扩展？"></textarea>
+            </label>
+            <div class="row">
+              <button id="ragIndexButton" class="ghost-button" type="button">Build Index</button>
+              <button id="ragQueryButton" class="primary-button" type="button">Query RAG</button>
+            </div>
+            <pre id="ragOutput" class="output-box"></pre>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head compact">
+              <div>
+                <p class="kicker-dark">KG Studio</p>
+                <h3>手工图谱与抽取</h3>
+              </div>
+            </div>
+            <label>
+              Manual Triples
+              <textarea id="kgTriples" rows="4" placeholder="每行格式：subject|relation|object"></textarea>
+            </label>
+            <label>
+              Extract Text
+              <textarea id="kgExtractText" rows="4" placeholder="贴一段文本，让模型抽取结构化三元组"></textarea>
+            </label>
+            <div class="row responsive-row">
+              <label>
+                KG Provider
+                <select id="kgProvider"></select>
+              </label>
+              <label>
+                Entity Query
+                <input id="kgEntity" type="text" value="AI Scientist" />
+              </label>
+            </div>
+            <div class="row">
+              <button id="kgAddButton" class="ghost-button" type="button">Add Triples</button>
+              <button id="kgExtractButton" class="ghost-button" type="button">Extract</button>
+              <button id="kgQueryButton" class="primary-button" type="button">Query KG</button>
+            </div>
+            <pre id="kgOutput" class="output-box"></pre>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

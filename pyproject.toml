@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-scientist"
+version = "0.1.0"
+description = "Extensible AI Scientist framework with pluggable LLMs, RAG, KG, and agent APIs."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.115.0",
+  "httpx>=0.27.0",
+  "networkx>=3.0",
+  "numpy>=1.26,<2",
+  "openai>=1.40.0",
+  "pydantic>=2.8.0",
+  "pyyaml>=6.0.1",
+  "python-dotenv>=1.0.1",
+  "scikit-learn>=1.5.0",
+  "transformers>=4.45.0",
+  "torch>=2.2.0",
+  "uvicorn>=0.30.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+]
+
+[project.scripts]
+ai-scientist = "ai_scientist.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

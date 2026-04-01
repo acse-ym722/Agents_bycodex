@@ -1,0 +1,58 @@
+project_name: AI Scientist
+
+paths:
+  rag_store: data/rag_store.json
+  kg_store: data/kg_store.json
+  knowledge_dir: data/knowledge
+  user_profile_store: data/user_profile_store.json
+  conversation_store: data/conversation_store.json
+
+defaults:
+  llm: local_qwen
+  embedding: local_embedding
+
+providers:
+  poe_small:
+    type: poe
+    model: gpt-5.4-mini
+    api_key_env: POE_API_KEY
+    temperature: 0.2
+    max_new_tokens: 512
+
+  openai_like:
+    type: openai_compatible
+    model: gpt-4o-mini
+    api_key_env: OPENAI_API_KEY
+    base_url: https://api.openai.com/v1
+    temperature: 0.2
+    max_new_tokens: 512
+
+  local_qwen:
+    type: local_transformers
+    model_path: /home/yang/Downloads/pretrained/Qwen3-1.7B
+    temperature: 0.2
+    max_new_tokens: 512
+
+  local_embedding:
+    type: local_embedding
+    model_path: /home/yang/Downloads/pretrained/paraphrase-multilingual-MiniLM-L12-v2
+
+agents:
+  chat:
+    type: chat
+    llm: local_qwen
+  rag:
+    type: rag
+    llm: local_qwen
+    embedding: local_embedding
+  kg:
+    type: kg
+    llm: local_qwen
+  scientist:
+    type: scientist
+    llm: local_qwen
+    embedding: local_embedding
+  workflow:
+    type: workflow
+    llm: local_qwen
+    embedding: local_embedding

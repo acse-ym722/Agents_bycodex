@@ -1,0 +1,1 @@
+AI Scientist default local model is Qwen3-1.7B.
